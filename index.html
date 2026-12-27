@@ -400,5 +400,312 @@ function runProjection(){const p=+document.getElementById('projInitial').value||
 document.getElementById('refreshMacro').onclick=refreshMacro;document.getElementById('refreshRadar').onclick=refreshRadar;document.getElementById('runProjection').onclick=runProjection;document.getElementById('useSelic').onclick=()=>{if(liveSelic===null){alert('Atualize a Selic primeiro.');return}document.getElementById('projConservative').value=Math.max(0,liveSelic-4).toFixed(1);document.getElementById('projModerate').value=Math.max(0,liveSelic-2).toFixed(1);document.getElementById('projOptimistic').value=liveSelic.toFixed(1);runProjection()};refreshMacro();runProjection();setInterval(refreshMacro,3600000);refreshRadar();setInterval(refreshRadar,3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshMacro();refreshRadar()}});
 
 render();
+
+/* ==========================================
+   RADAR DE OPORTUNIDADES - FIIs
+   Comparação técnica dos fundos monitorados
+   ========================================== */
+
+(function () {
+  if (document.getElementById('opportunityRadar')) return;
+
+  const anchor = document.getElementById('historyDecision');
+  if (!anchor) {
+    console.error('Radar: seção de histórico não encontrada.');
+    return;
+  }
+
+  const panel = document.createElement('div');
+  panel.id = 'opportunityRadar';
+  panel.className = 'panel';
+  panel.style.marginTop = '14px';
+
+  panel.innerHTML = `
+    <div class="row between">
+      <div>
+        <h3>🎯 Radar de oportunidades</h3>
+        <div class="note">
+          Comparação técnica dos quatro FIIs monitorados.
+        </div>
+      </div>
+      <span class="tag">Análise automática</span>
+    </div>
+
+    <div id="opportunitySummary" class="notice" style="margin-top:12px">
+      Aguardando dados dos fundos...
+    </div>
+
+    <div id="opportunityCards"
+      class="grid"
+      style="margin-top:12px">
+    </div>
+
+    <div style="overflow-x:auto;margin-top:16px">
+      <table>
+        <thead>
+          <tr>
+            <th>Fundo</th>
+            <th class="num">Nota</th>
+            <th>Sinal técnico</th>
+            <th class="num">Semanal</th>
+            <th class="num">Mensal</th>
+            <th class="num">Distância da máxima</th>
+          </tr>
+        </thead>
+        <tbody id="opportunityRows"></tbody>
+      </table>
+    </div>
+
+    <div class="notice" style="margin-top:14px">
+      <b>⚠️ Importante:</b> a pontuação avalia somente
+      indicadores técnicos. Ela não representa uma
+      recomendação de compra.
+    </div>
+
+    <div class="note" style="margin-top:10px">
+      Critérios: média móvel de 20 e 50 pregões,
+      momentum semanal e mensal, distância da máxima
+      recente e volatilidade.
+    </div>
+
+    <div class="note" style="margin-top:6px">
+      Dados fundamentalistas ainda necessários:
+      P/VP, dividendos, vacância ou inadimplência,
+      endividamento e qualidade dos ativos.
+    </div>
+  `;
+
+  anchor.insertAdjacentElement('afterend', panel);
+
+  function average(values) {
+    return values.length
+      ? values.reduce((a, b) => a + b, 0) / values.length
+      : null;
+  }
+
+  function change(current, previous) {
+    return previous > 0
+      ? (current / previous - 1) * 100
+      : null;
+  }
+
+  function formatPercent(value) {
+    if (value === null || !Number.isFinite(value)) return '—';
+
+    return (value > 0 ? '+' : '') +
+      value.toFixed(2).replace('.', ',') + '%';
+  }
+
+  function formatMoney(value) {
+    return Number(value).toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  }
+
+  function analyse(ticker) {
+    const item = radarData[ticker];
+    const rows = item && item.history ? item.history : [];
+
+    const closes = rows
+      .map(row => Number(row.adjustedClose || row.close))
+      .filter(value => Number.isFinite(value) && value > 0);
+
+    if (closes.length < 20) {
+      return {
+        ticker,
+        ready: false,
+        reason: 'Histórico insuficiente'
+      };
+    }
+
+    const last = closes[closes.length - 1];
+    const ma20 = average(closes.slice(-20));
+    const ma50 = closes.length >= 50
+      ? average(closes.slice(-50))
+      : null;
+
+    const week = closes.length >= 6
+      ? change(last, closes[closes.length - 6])
+      : null;
+
+    const month = closes.length >= 22
+      ? change(last, closes[closes.length - 22])
+      : null;
+
+    const highest = Math.max(...closes.slice(-60));
+    const distance = change(last, highest);
+
+    const dailyChanges = [];
+
+    for (
+      let i = Math.max(1, closes.length - 20);
+      i < closes.length;
+      i++
+    ) {
+      dailyChanges.push(change(closes[i], closes[i - 1]));
+    }
+
+    const volatility = dailyChanges.length
+      ? Math.sqrt(
+          dailyChanges.reduce((sum, value) => sum + value * value, 0) /
+          dailyChanges.length
+        )
+      : null;
+
+    let score = 0;
+
+    // Tendência
+    if (last > ma20) score += 20;
+    if (ma50 !== null && ma20 > ma50) score += 15;
+
+    // Momentum
+    if (week !== null && week > 0) score += 10;
+    if (month !== null && month > 0) score += 10;
+
+    // Distância da máxima recente
+    if (distance <= -2 && distance >= -12) score += 15;
+    else if (distance > -2) score += 5;
+
+    // Volatilidade diária aproximada
+    if (volatility !== null && volatility < 1.2) score += 10;
+    else if (volatility !== null && volatility < 2) score += 5;
+
+    let signal = 'Aguardar / cautela';
+    let color = 'negative';
+
+    if (score >= 65) {
+      signal = 'Técnica favorável';
+      color = 'positive';
+    } else if (score >= 40) {
+      signal = 'Monitorar';
+      color = '';
+    }
+
+    return {
+      ticker,
+      ready: true,
+      score,
+      signal,
+      color,
+      last,
+      week,
+      month,
+      distance,
+      ma20,
+      ma50,
+      volatility
+    };
+  }
+
+  function renderRadar() {
+    if (!panel.isConnected) return;
+
+    if (typeof radarData === 'undefined' ||
+        typeof WATCHLIST === 'undefined') return;
+
+    const results = WATCHLIST
+      .map(analyse)
+      .sort((a, b) => (b.score || 0) - (a.score || 0));
+
+    const available = results.filter(item => item.ready);
+
+    document.getElementById('opportunitySummary').textContent =
+      available.length
+        ? 'Fundos analisados: ' + available.length +
+          ' de ' + WATCHLIST.length +
+          '. O ranking mostra sinais técnicos, não indica sozinho o melhor investimento.'
+        : 'Aguardando histórico suficiente para analisar os fundos.';
+
+    document.getElementById('opportunityCards').innerHTML =
+      results.map(item => {
+        if (!item.ready) {
+          return `
+            <div class="card">
+              <b>${item.ticker}</b>
+              <div class="note">${item.reason}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <small>${item.ticker}</small>
+            <strong style="display:block;font-size:25px;margin:8px 0">
+              ${item.score}/70
+            </strong>
+            <div class="note">${item.signal}</div>
+            <div class="small" style="margin-top:8px">
+              Fechamento: ${formatMoney(item.last)}
+            </div>
+            <div class="small">
+              Média de 20 pregões: ${formatMoney(item.ma20)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    document.getElementById('opportunityRows').innerHTML =
+      results.map(item => {
+        if (!item.ready) {
+          return `
+            <tr>
+              <td><b>${item.ticker}</b></td>
+              <td colspan="5">${item.reason}</td>
+            </tr>
+          `;
+        }
+
+        return `
+          <tr>
+            <td><b>${item.ticker}</b></td>
+            <td class="num">${item.score}/70</td>
+            <td>${item.signal}</td>
+            <td class="num">${formatPercent(item.week)}</td>
+            <td class="num">${formatPercent(item.month)}</td>
+            <td class="num">${formatPercent(item.distance)}</td>
+          </tr>
+        `;
+      }).join('');
+  }
+
+  // Atualiza quando o snapshot dos fundos é carregado.
+  const originalRefreshRadar = refreshRadar;
+
+  refreshRadar = async function (...args) {
+    const result = await originalRefreshRadar.apply(this, args);
+    renderRadar();
+    return result;
+  };
+
+  // Atualiza quando o histórico individual muda.
+  const originalRenderHistory = renderHistory;
+
+  renderHistory = function (...args) {
+    const result = originalRenderHistory.apply(this, args);
+    renderRadar();
+    return result;
+  };
+
+  renderRadar();
+
+  // Garante a atualização após o carregamento inicial dos dados.
+  const radarTimer = setInterval(() => {
+    renderRadar();
+
+    if (
+      typeof radarData !== 'undefined' &&
+      WATCHLIST.every(ticker =>
+        radarData[ticker] &&
+        radarData[ticker].history &&
+        radarData[ticker].history.length >= 20
+      )
+    ) {
+      clearInterval(radarTimer);
+    }
+  }, 2000);
+
+})();
+
 </script>
 </body></html>
