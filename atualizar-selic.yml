@@ -1,0 +1,40 @@
+name: Atualizar dados macroeconômicos
+
+on:
+  schedule:
+    - cron: '0 12 * * 1-5' # 09:00 no horário de Brasília (UTC-3)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-selic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Consultar série oficial do Banco Central
+        run: |
+          mkdir -p data
+          curl --fail --silent --show-error \
+            'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/10?formato=json' \
+            -o data/selic.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('data/selic.json')
+          rows = json.loads(p.read_text(encoding='utf-8'))
+          if not rows or 'valor' not in rows[-1] or 'data' not in rows[-1]:
+              raise SystemExit('Resposta inesperada do Banco Central')
+          print('Último dado:', rows[-1])
+          PY
+
+      - name: Salvar atualização no repositório
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/selic.json
+          git diff --cached --quiet || git commit -m 'Atualizar série Selic do Banco Central'
+          git push
