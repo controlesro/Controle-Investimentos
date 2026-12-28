@@ -693,6 +693,7 @@ const SUPABASE_URL = 'https://kkbrbnhgtfcggwlgysad.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_5NReRSFKoCBcYPvtw45Olg_kaPwU0Gu';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOCAL_KEY = 'minhaCarteiraInvestimentos_v1';
+function sanitizePortfolioData(value){const clean={...(value&&typeof value==='object'&&!Array.isArray(value)?value:{})};delete clean.token;return clean;}
 const overlay = document.createElement('div');
 overlay.id='guildaAuthOverlay';
 overlay.innerHTML = `
@@ -727,7 +728,8 @@ window.__guildaSupabaseSync = data => {
  syncTimer=setTimeout(async()=>{
   const {data:{user},error:userError}=await supabase.auth.getUser();
   if(userError||!user) return;
-  const {error}=await supabase.from('portfolio_state').upsert({user_id:user.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const safeData=sanitizePortfolioData(data);
+  const {error}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:safeData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
   const badge=document.getElementById('guildaCloudBadge');
   if(badge) badge.firstChild.textContent=error?'Falha ao sincronizar':'Sincronizado na nuvem';
   if(error) console.error('Supabase sync:',error);
@@ -741,7 +743,12 @@ async function bootApp(){
  let local={};
  try{local=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{};}catch{}
  if(row && row.data && typeof row.data==='object'){
-  localStorage.setItem(LOCAL_KEY,JSON.stringify(row.data));
+  const safeData=sanitizePortfolioData(row.data);
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(safeData));
+  if(Object.prototype.hasOwnProperty.call(row.data,'token')){
+   const {error:cleanError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:safeData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(cleanError){showError('Os dados foram carregados, mas não foi possível remover o campo antigo token: '+cleanError.message);return;}
+  }
  }else{
   const hasLocal=Object.keys(local).length>0 && Object.values(local).some(v=>Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:v!==null&&v!=='' ));
   const initial=hasLocal?local:{fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
@@ -774,7 +781,7 @@ document.getElementById('downloadCloudBackup').addEventListener('click',async()=
  const btn=document.getElementById('downloadCloudBackup');btn.disabled=true;setBackupStatus('Consultando a cópia mais recente na nuvem…');
  try{
   const state=await getCurrentCloudState();
-  const backup={format:'guilda-patrimonio-backup',version:1,exported_at:new Date().toISOString(),source:'supabase',updated_at:state.updated_at,data:state.data};
+  const backup={format:'guilda-patrimonio-backup',version:1,exported_at:new Date().toISOString(),source:'supabase',updated_at:state.updated_at,data:sanitizePortfolioData(state.data)};
   const stamp=new Date().toISOString().replace(/[:.]/g,'-');
   downloadCloudJson('guilda-patrimonio-backup-'+stamp+'.json',backup);
   setBackupStatus('Backup da nuvem baixado. Guarde o arquivo fora do computador também.');
@@ -787,7 +794,7 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  const input=e.target;const btn=document.getElementById('restoreCloudBackup');btn.disabled=true;
  try{
   const parsed=JSON.parse(await file.text());
-  const restored=parsed?.format==='guilda-patrimonio-backup' ? parsed.data : parsed;
+  const restored=sanitizePortfolioData(parsed?.format==='guilda-patrimonio-backup' ? parsed.data : parsed);
   if(!restored||typeof restored!=='object'||Array.isArray(restored)) throw new Error('O arquivo não contém um objeto de carteira válido.');
   if(!confirm('A restauração substituirá os dados atuais da nuvem. Antes disso, será baixado um backup de segurança da versão atual. Continuar?')) return;
   setBackupStatus('Criando backup de segurança da versão atual…');
