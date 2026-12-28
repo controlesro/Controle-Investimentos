@@ -465,6 +465,8 @@ a{color:#78e7ff}
 .chronicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chronicle-card{min-width:0;padding:19px;border:1px solid var(--border);border-radius:17px;background:var(--panel);box-shadow:0 5px 18px rgba(15,12,30,.05)}.chronicle-feature{background:linear-gradient(145deg,#29213e,#211e35);color:#f5edff;border-color:#51416d}.chronicle-wide{grid-column:1/-1}.chronicle-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}.chronicle-feature .chronicle-card-top{color:#d6c6e9}.chronicle-tag{border:1px solid currentColor;border-radius:99px;padding:4px 7px;font-size:8px;opacity:.8}.chronicle-card h3{margin:13px 0 7px;font-family:Georgia,serif;font-size:21px}.chronicle-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}.chronicle-feature p{color:#d5cadd}.chronicle-feature-art{position:relative;display:grid;place-items:center;height:110px;margin-top:14px;border-radius:12px;background:radial-gradient(circle at 50% 70%,#76548e,#312344 65%,#201a30);font-size:64px;color:#e7c992}.chronicle-feature-art span{position:absolute;right:22%;top:12%;font-size:24px;color:#f6dba7}.chronicle-foot{margin-top:13px;color:#d6b986;font-size:9px;font-weight:900;letter-spacing:.13em}.chronicle-icon-art{display:grid;place-items:center;height:86px;margin-top:14px;border-radius:12px;font-size:48px}.fii-art{background:linear-gradient(120deg,#173b45,#285d65);color:#b7e1db}.cdb-art{background:linear-gradient(120deg,#49371d,#806036);color:#f0d49a}.chronicle-meter{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:8px;letter-spacing:.08em;color:var(--muted)}.chronicle-meter b{color:var(--text)}
 .chronicle-climate{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin-top:12px}.climate-symbol{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#594a75,#302640);font-size:34px;color:#f3d99e}.climate-climate h3{margin-top:0}.climate-stats{display:flex;gap:8px}.climate-stats span{display:flex;flex-direction:column;padding:9px 11px;border-radius:10px;background:var(--surface);min-width:78px}.climate-stats b{font-size:11px}.climate-stats small{font-size:8px;color:var(--muted)}.chronicle-mission-list{display:grid;gap:0;margin-top:10px}.chronicle-mission-list div{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:12px}.chronicle-mission-list i{font-style:normal;color:#a68acb;font-weight:900}.chronicle-mission-list span{flex:1}.chronicle-mission-list b{font-size:9px;color:var(--muted);letter-spacing:.1em}.chronicle-disclaimer{margin:14px 0;padding:13px 15px;border:1px solid #9b83504a;border-radius:12px;background:#a88b3210;color:var(--muted);font-size:11px;line-height:1.6}.chronicle-empty{display:flex;gap:13px;align-items:center;padding:17px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}.chronicle-empty>span{font-size:28px}.chronicle-empty b{color:var(--text);font-size:13px}.chronicle-empty p{margin:4px 0 0;font-size:11px;line-height:1.5}
 @media(max-width:760px){.chronicle-hero{grid-template-columns:1fr;padding:24px}.chronicle-hero-art{position:absolute;right:-22px;bottom:-35px;opacity:.38;width:190px;pointer-events:none}.chronicle-hero-copy{max-width:100%}.chronicle-grid{grid-template-columns:1fr}.chronicle-wide{grid-column:auto}.chronicle-issuebar{align-items:flex-start;flex-direction:column}.chronicle-climate{grid-template-columns:auto 1fr}.climate-stats{grid-column:1/-1;flex-wrap:wrap}.chronicle-meta{max-width:75%}}
+
+.chronicle-data-note{margin-top:14px;padding:11px 13px;border-radius:10px;background:var(--surface);color:var(--muted);font-size:11px;line-height:1.65}.chronicle-card p b{color:var(--text)}.chronicle-feature p b{color:#f0d8a9}.chronicle-sources{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;padding:14px 16px;border:1px solid var(--border);border-radius:13px;background:var(--panel);font-size:11px}.chronicle-sources b{width:100%;font-size:12px}.chronicle-sources a{color:var(--accent,#9a7bc5);text-decoration:none}.chronicle-sources a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -603,44 +605,45 @@ a{color:#78e7ff}
       </div>
       <div class="chronicle-hero-art" aria-hidden="true"><div class="chronicle-orbit orbit-one"></div><div class="chronicle-orbit orbit-two"></div><div class="chronicle-seal">✦<b>CP</b><small>GUILDA</small></div><span class="chronicle-spark spark-one">✧</span><span class="chronicle-spark spark-two">✦</span></div>
     </div>
-    <div class="chronicle-issuebar"><div><span class="eyebrow">ÚLTIMA EDIÇÃO</span><h3 id="chronicleIssueTitle">Edição inaugural · Em preparação</h3><p id="chronicleIssueDate">Aguardando a primeira publicação mensal</p></div><span class="chronicle-status"><i></i> ARQUIVO ABERTO</span></div>
+    <div class="chronicle-issuebar"><div><span class="eyebrow">EDIÇÃO Nº 01 · DEZEMBRO 2026</span><h3 id="chronicleIssueTitle">O mapa do mercado no fim de 2026</h3><p id="chronicleIssueDate">Fechamento editorial: 28/12/2026 · Dados de mercado conforme datas indicadas em cada seção</p></div><span class="chronicle-status"><i></i> EDIÇÃO PUBLICADA</span></div>
     <div class="chronicle-grid">
       <article class="chronicle-card chronicle-feature">
         <div class="chronicle-card-top"><span>📯 DESTAQUE DO MÊS</span><span class="chronicle-tag">EDITORIAL</span></div>
         <div class="chronicle-feature-art">🏰<span>✦</span></div>
-        <h3>O mapa do seu patrimônio</h3>
-        <p>Aqui entra o resumo do mês: os acontecimentos que realmente importam, o que mudou na carteira e os pontos que merecem atenção.</p>
-        <div class="chronicle-foot">LEITURA RÁPIDA · 2 MIN</div>
+        <h3>Juros altos pedem seleção, não pressa</h3>
+        <p>O Copom encerrou 2026 mantendo a Selic em 13,75% ao ano. Para os FIIs, juros elevados continuam pressionando avaliações e custo de capital; para CDBs pós-fixados, mantêm o CDI em patamar alto. Isso não elimina riscos de crédito, preço ou liquidez.</p>
+        <div class="chronicle-foot">LEITURA RÁPIDA · CENÁRIO DE DEZEMBRO</div>
       </article>
       <article class="chronicle-card">
-        <div class="chronicle-card-top"><span>🏢 RADAR DE FIIs</span><span class="chronicle-tag">FUNDOS</span></div>
+        <div class="chronicle-card-top"><span>🏢 RADAR DE FIIs</span><span class="chronicle-tag">LISTA DE OBSERVAÇÃO</span></div>
         <div class="chronicle-icon-art fii-art">▥</div>
-        <h3>Fundos imobiliários</h3>
-        <p>Notícias, resultados, dividendos, riscos e fatores que podem influenciar preço e distribuição.</p>
-        <div class="chronicle-meter"><span>ANÁLISE FUNDAMENTALISTA</span><b>FIIs DA CARTEIRA</b></div>
+        <h3>Quatro fundos no radar</h3>
+        <p><b>MXRF11:</b> relatório divulgado em 02/12 mostrou distribuição de R$ 0,095/cota referente a outubro e ganho de capital em alienações de CRIs. A reserva de correção monetária ficou em R$ 0,0183/cota.<br><b>KNCR11:</b> relatório de novembro apontou carteira de CRIs majoritariamente atrelada ao CDI, taxa média de CDI + 2,03% a.a. e dividendo de R$ 1,00/cota.<br><b>BTLG11:</b> distribuição de R$ 0,81/cota em novembro; vacância física e financeira de 1,1%. Concluiu aquisição de portfólio logístico locado para Amazon e Mercado Livre.<br><b>XPML11:</b> relatório de novembro manteve distribuição de R$ 0,92/cota nos 12 meses até outubro; vacância média reportada de 5,3% em setembro.</p>
+        <div class="chronicle-meter"><span>POSIÇÃO ATUAL</span><b>AINDA NÃO POSSUI COTAS</b></div>
       </article>
       <article class="chronicle-card">
-        <div class="chronicle-card-top"><span>💰 COFRE DA GUILDA</span><span class="chronicle-tag">RENDA FIXA</span></div>
+        <div class="chronicle-card-top"><span>💰 COFRE DA GUILDA</span><span class="chronicle-tag">DADOS PENDENTES</span></div>
         <div class="chronicle-icon-art cdb-art">◈</div>
-        <h3>CDBs & rendimento</h3>
-        <p>Taxas, liquidez, vencimentos, risco de crédito, FGC quando aplicável e comparação com o CDI.</p>
-        <div class="chronicle-meter"><span>ACOMPANHAMENTO</span><b>CDBs CADASTRADOS</b></div>
+        <h3>Seu CDB no Nubank</h3>
+        <p>Sabemos que você mantém dinheiro em CDB/caixinhas do Nubank, mas ainda não temos saldo, percentual do CDI, liquidez e vencimento de cada aplicação cadastrados. Sem esses dados, não é correto estimar rendimento nem confirmar cobertura do FGC por emissor e conglomerado.</p>
+        <div class="chronicle-meter"><span>PRÓXIMO PASSO</span><b>COMPLETAR OS DADOS</b></div>
       </article>
       <article class="chronicle-card chronicle-wide">
-        <div class="chronicle-card-top"><span>🌦️ CLIMA DO MERCADO</span><span class="chronicle-tag">CENÁRIO</span></div>
+        <div class="chronicle-card-top"><span>🌦️ CLIMA DO MERCADO</span><span class="chronicle-tag">DADOS PUBLICADOS</span></div>
         <div class="chronicle-climate">
-          <div class="climate-symbol">☼</div><div><h3>O cenário econômico em poucas linhas</h3><p>Selic, CDI, inflação e juros: um painel compacto explicando como o ambiente econômico pode afetar FIIs e renda fixa.</p></div>
-          <div class="climate-stats"><span><b>SELIC</b><small>Atualização mensal</small></span><span><b>CDI</b><small>Comparativo de taxas</small></span><span><b>IPCA</b><small>Inflação</small></span></div>
+          <div class="climate-symbol">☼</div><div><h3>O cenário econômico em dezembro</h3><p>O Copom manteve a taxa básica em dezembro. O IPCA de novembro acelerou ante outubro e ficou acima do teto da meta em 12 meses. O CDI acumulado de dezembro ainda é parcial na referência consultada.</p></div>
+          <div class="climate-stats"><span><b>13,75%</b><small>Selic meta · 09/12</small></span><span><b>13,65%</b><small>CDI a.a. · 23/12</small></span><span><b>4,82%</b><small>IPCA 12m · nov/26</small></span></div>
         </div>
+        <div class="chronicle-data-note"><b>CDI:</b> 0,87% acumulado em dezembro até 23/12 (parcial). <b>IPCA:</b> 0,36% em novembro; 4,47% no ano e 4,82% em 12 meses. <b>Focus:</b> mediana de 12,75% para Selic no fim de 2027 — expectativa de mercado, não promessa do Banco Central.</div>
       </article>
       <article class="chronicle-card chronicle-wide chronicle-watch">
-        <div class="chronicle-card-top"><span>🧭 PRÓXIMAS MISSÕES</span><span class="chronicle-tag">ATENÇÃO</span></div>
+        <div class="chronicle-card-top"><span>🧭 PRÓXIMAS MISSÕES</span><span class="chronicle-tag">JANEIRO 2027</span></div>
         <h3>O que acompanhar no próximo mês</h3>
-        <div class="chronicle-mission-list"><div><i>01</i><span>Comunicados e relatórios dos fundos da carteira</span><b>FIIs</b></div><div><i>02</i><span>Distribuições, taxas e vencimentos dos CDBs</span><b>CDBs</b></div><div><i>03</i><span>Mudanças relevantes na Selic, CDI e inflação</span><b>MACRO</b></div></div>
+        <div class="chronicle-mission-list"><div><i>01</i><span>Relatórios de dezembro, dividendos e qualidade de crédito de MXRF11 e KNCR11</span><b>FIIs DE PAPEL</b></div><div><i>02</i><span>Ocupação, novas locações, aquisições e alavancagem de BTLG11 e XPML11</span><b>FIIs DE TIJOLO</b></div><div><i>03</i><span>Reunião do Copom prevista para 26 e 27/01 e divulgação do IPCA de dezembro em 12/01</span><b>MACRO</b></div><div><i>04</i><span>Completar taxa, saldo, liquidez, vencimento e emissor dos CDBs do Nubank</span><b>RENDA FIXA</b></div></div>
       </article>
     </div>
-    <div class="chronicle-disclaimer">📖 <b>Regra do cronista:</b> fatos confirmados, estimativas e cenários serão identificados separadamente. Perspectivas não são garantias de rentabilidade nem recomendações automáticas de compra ou venda.</div>
-    <div class="chronicle-empty"><span>🕯️</span><div><b>A primeira crônica está sendo preparada.</b><p>As edições mensais serão pesquisadas e revisadas antes de serem publicadas aqui. Nenhuma notícia ou previsão será inventada para preencher espaço.</p></div></div>
+    <div class="chronicle-disclaimer">📖 <b>Regra do cronista:</b> fatos confirmados, estimativas e cenários são identificados separadamente. Esta edição é informativa, não uma recomendação automática de compra ou venda. FIIs estão na sua lista de observação, não na carteira efetivamente comprada; o CDB do Nubank ainda precisa de dados completos.</div>
+    <div class="chronicle-sources"><b>📚 Fontes desta edição</b><a href="https://bcb.gov.br/controleinflacao/comunicadoscopom/21352" target="_blank" rel="noopener">Banco Central · decisão do Copom de dezembro</a><a href="https://www.ibge.gov.br/indicadores.html" target="_blank" rel="noopener">IBGE · IPCA de novembro</a><a href="https://www1.folha.uol.com.br/mercado/2026/12/analistas-preveem-inflacao-maior-e-pib-menor-em-2026-na-ultima-pesquisa-focus-do-ano.shtml" target="_blank" rel="noopener">Pesquisa Focus · expectativas de fim de ano</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=MXRF11&id=1399950&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">MXRF11 · relatório gerencial</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=KNCR11&id=1407672&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">KNCR11 · relatório gerencial</a><a href="https://www.clubefii.com.br/fundo_comunicados_embed?cod=0&cod_neg=BTLG11&id=1399248&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">BTLG11 · relatório gerencial</a><a href="https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?cod=0&cod_neg=XPML11&id=1403671&tipo_comunicado=relatorio_gerencial_relatorios" target="_blank" rel="noopener">XPML11 · relatório gerencial</a></div>
   </section>
 
   <section id="material" class="page-section hidden">
