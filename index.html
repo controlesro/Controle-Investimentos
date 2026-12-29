@@ -1248,13 +1248,17 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  function setStatus(t,k){statusEl.textContent=t;statusEl.className='insight-status'+(k==='ok'?' ok':k==='err'?' err':'')}
  function post(payload){return new Promise((resolve,reject)=>{
   if(pending){reject(new Error('Já existe uma leitura em andamento.'));return}
+  const nonce=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2);
+  const request={...payload,nonce};
   const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=frame.name;form.style.display='none';
-  const input=document.createElement('input');input.name='payload';input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);
-  const timer=setTimeout(()=>{if(pending){pending=null;form.remove();reject(new Error('Tempo esgotado. Verifique a implantação do Apps Script.'))}},30000);
-  pending={resolve,reject,form,timer};form.submit();
+  const input=document.createElement('input');input.name='payload';input.value=JSON.stringify(request);form.appendChild(input);document.body.appendChild(form);
+  const timer=setTimeout(()=>{if(pending&&pending.nonce===nonce){pending=null;form.remove();reject(new Error('Tempo esgotado. O Apps Script não devolveu uma resposta válida.'))}},30000);
+  pending={resolve,reject,form,timer,nonce};form.submit();
  })}
  window.addEventListener('message',ev=>{
-  if(ev.source!==frame.contentWindow||ev.data?.type!=='GUILDA_SHEETS_RESULT'||!pending)return;
+  const origin=String(ev.origin||'');
+  const trustedOrigin=origin==='https://script.google.com'||origin.endsWith('.googleusercontent.com');
+  if(!trustedOrigin||ev.data?.type!=='GUILDA_SHEETS_RESULT'||!pending||ev.data?.nonce!==pending.nonce)return;
   const p=pending;pending=null;clearTimeout(p.timer);p.form.remove();const result=ev.data.result||{};
   if(result.ok)p.resolve(result);else p.reject(new Error(result.error||'Falha na integração.'));
  });
