@@ -808,6 +808,22 @@ body.sidebar-collapsed .sidebar-foot{justify-content:center;padding:12px 0}
       #treasury .panel .note{color:#657565}
       @media(max-width:900px){#treasury .guilda-insights .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       @media(max-width:600px){#treasury .guilda-insights .grid{grid-template-columns:1fr 1fr}}
+      /* Histórico mensal do Tesouro: tabela escura integrada à identidade RPG da Guilda. */
+      #treasury #guildaMonthHistory{width:100%;min-width:0}
+      #treasury #guildaMonthHistory .treasury-history-wrap{width:100%;overflow-x:auto;border:1px solid rgba(157,139,220,.28);border-radius:13px;background:linear-gradient(145deg,#111329,#191832);padding:8px}
+      #treasury #guildaMonthHistory table.treasury-history-table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0 5px;color:#eeeaf8;background:transparent}
+      #treasury #guildaMonthHistory .treasury-history-table thead th{padding:12px 13px;background:#252044;color:#f2dfaa;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;border:0;border-top:1px solid rgba(196,170,111,.28);border-bottom:1px solid rgba(196,170,111,.35)}
+      #treasury #guildaMonthHistory .treasury-history-table thead th:first-child{border-radius:8px 0 0 8px;text-align:left}
+      #treasury #guildaMonthHistory .treasury-history-table thead th:last-child{border-radius:0 8px 8px 0}
+      #treasury #guildaMonthHistory .treasury-history-table tbody tr{background:rgba(42,39,72,.78);transition:background .18s ease,transform .18s ease}
+      #treasury #guildaMonthHistory .treasury-history-table tbody tr:hover{background:rgba(67,57,105,.88)}
+      #treasury #guildaMonthHistory .treasury-history-table tbody td{padding:12px 13px;color:#e8e4f2;font-size:13px;font-weight:550;border-top:1px solid rgba(164,151,207,.12);border-bottom:1px solid rgba(164,151,207,.12);font-variant-numeric:tabular-nums;white-space:nowrap}
+      #treasury #guildaMonthHistory .treasury-history-table tbody td:first-child{color:#d8c7ff;font-weight:700;border-left:2px solid #8c70cf;border-radius:7px 0 0 7px}
+      #treasury #guildaMonthHistory .treasury-history-table tbody td:last-child{border-radius:0 7px 7px 0}
+      #treasury #guildaMonthHistory .treasury-history-table .num{text-align:right}
+      #treasury #guildaMonthHistory .treasury-history-table tbody tr:nth-child(even){background:rgba(31,31,58,.88)}
+      #treasury #guildaMonthHistory .treasury-history-table tbody tr:nth-child(even):hover{background:rgba(67,57,105,.88)}
+      @media(max-width:700px){#treasury #guildaMonthHistory .treasury-history-wrap{padding:5px}#treasury #guildaMonthHistory .treasury-history-table thead th,#treasury #guildaMonthHistory .treasury-history-table tbody td{padding:10px 9px;font-size:11px}}
 </style>
     <section class="guilda-insights" id="guildaFinancialInsights">
       <div class="guilda-insights-head">
@@ -1319,7 +1335,7 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  }
  function renderHistory(){
   const arr=Object.values(monthData).sort((a,b)=>monthSort(a.name,b.name));
-  document.getElementById('guildaMonthHistory').innerHTML=arr.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Saldo</th><th class="num">Invest./amort.</th></tr></thead><tbody>'+arr.map(x=>'<tr><td>'+x.name+'</td><td class="num">'+(x.income?money(x.income):'—')+'</td><td class="num">'+(x.expense?money(x.expense):'—')+'</td><td class="num">'+(x.balance===null?'—':money(x.balance))+'</td><td class="num">'+(x.invest?money(x.invest):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="insight-note">Nenhum mês foi carregado.</div>';
+  document.getElementById('guildaMonthHistory').innerHTML=arr.length?'<div class="treasury-history-wrap"><table class="treasury-history-table"><thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Saldo</th><th class="num">Invest./amort.</th></tr></thead><tbody>'+arr.map(x=>'<tr><td>'+x.name+'</td><td class="num">'+(x.income?money(x.income):'—')+'</td><td class="num">'+(x.expense?money(x.expense):'—')+'</td><td class="num">'+(x.balance===null?'—':money(x.balance))+'</td><td class="num">'+(x.invest?money(x.invest):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="insight-note">Nenhum mês foi carregado.</div>';
  }
  async function sync(){
   const token=tokenEl.value.trim();if(!token){setStatus('Token necessário','err');tokenEl.focus();return}
