@@ -1016,7 +1016,27 @@ body.sidebar-collapsed .sidebar-foot{justify-content:center;padding:12px 0}
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://kkbrbnhgtfcggwlgysad.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_5NReRSFKoCBcYPvtw45Olg_kaPwU0Gu';
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Navegação independente do painel: continua funcional mesmo se algum módulo do app falhar.
+const GUILDA_PAGE_IDS=['dashboard','assets','material','reports','settings','radar','chronicles','treasury','projections','evolution'];
+const GUILDA_PAGE_NAMES={dashboard:'Visão geral',assets:'Ativos e patrimônio',material:'Patrimônio material',reports:'Relatórios',settings:'Configurações',radar:'Mercado & histórico',chronicles:'Crônicas do Patrimônio',treasury:'Tesouro da Guilda',projections:'Projeções',evolution:'Central de evolução'};
+function guildaNavigate(tab){
+ if(!GUILDA_PAGE_IDS.includes(tab))return;
+ const target=document.getElementById(tab);if(!target)return;
+ GUILDA_PAGE_IDS.forEach(id=>{const section=document.getElementById(id);if(section)section.classList.toggle('hidden',id!==tab);});
+ document.querySelectorAll('[data-tab]').forEach(button=>{const active=button.dataset.tab===tab;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
+ const title=document.getElementById('pageTitle');if(title)title.textContent=GUILDA_PAGE_NAMES[tab]||'Guilda do Patrimônio';
+ document.getElementById('sidebar')?.classList.remove('open');
+ window.scrollTo({top:0,behavior:'auto'});
+}
+document.addEventListener('click',event=>{
+ const target=event.target instanceof Element?event.target:null;if(!target)return;
+ const nav=target.closest('[data-tab]');
+ if(nav){event.preventDefault();guildaNavigate(nav.dataset.tab);return;}
+ if(target.closest('#mobileMenu'))document.getElementById('sidebar')?.classList.toggle('open');
+});
+
 const LOCAL_KEY = 'minhaCarteiraInvestimentos_v1';
 function sanitizePortfolioData(value){const clean={...(value&&typeof value==='object'&&!Array.isArray(value)?value:{})};delete clean.token;return clean;}
 const overlay = document.createElement('div');
