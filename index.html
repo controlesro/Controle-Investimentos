@@ -768,7 +768,31 @@ body.sidebar-collapsed .sidebar-foot{justify-content:center;padding:12px 0}
       .guilda-insights button{white-space:nowrap}
       @media(max-width:900px){.guilda-insights .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guilda-insights .insight-columns{grid-template-columns:1fr}}
       @media(max-width:600px){.guilda-insights-controls{grid-template-columns:1fr}.guilda-insights .grid{grid-template-columns:1fr 1fr}}
-    </style>
+    
+      /* Tesouro: recuperar a paleta clara e acolhedora da Guilda, sem alterar o restante do painel. */
+      #treasury .treasury-hero{background:linear-gradient(120deg,#f7f0df,#e8f1e8 58%,#e4eee9);border:1px solid #d8c9a8;color:#27382e}
+      #treasury .treasury-hero .eyebrow{color:#8a6b35}
+      #treasury .treasury-hero p{color:#5e6d5f}
+      #treasury .guilda-insights{background:linear-gradient(135deg,#fffaf0,#f1f6ed 58%,#eaf3eb);border:1px solid #d8d0b9;color:#26372d;box-shadow:0 8px 24px rgba(55,70,45,.08)}
+      #treasury .guilda-insights h3,#treasury .guilda-insights h4{color:#26372d}
+      #treasury .guilda-insights p,#treasury .guilda-insights .insight-note{color:#647365}
+      #treasury .guilda-insights label{color:#526451}
+      #treasury .guilda-insights input,#treasury .guilda-insights select{background:#fff;color:#26372d;border:1px solid #c9d5c6}
+      #treasury .guilda-insights .insight-kpi{background:#fff;border:1px solid #dce5d8;color:#26372d}
+      #treasury .guilda-insights .insight-kpi small{color:#657565}
+      #treasury .guilda-insights .insight-panel{background:#fff;border:1px solid #dce5d8}
+      #treasury .guilda-insights .insight-row{border-color:#e4e9df}
+      #treasury .guilda-insights .insight-row small{color:#687968}
+      #treasury .guilda-insights .insight-bar{background:#e7eee4}
+      #treasury .guilda-insights .insight-bar i{background:#4a9468}
+      #treasury .guilda-insights .insight-status{background:#e9eee6;color:#455847}
+      #treasury .guilda-insights .insight-status.ok{background:#e1f2e5;color:#23633b}
+      #treasury .guilda-insights .insight-status.err{background:#fff0dc;color:#8a571b}
+      #treasury .panel{background:#fff;border-color:#e3e8df;color:#27382e}
+      #treasury .panel .note{color:#657565}
+      @media(max-width:900px){#treasury .guilda-insights .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:600px){#treasury .guilda-insights .grid{grid-template-columns:1fr 1fr}}
+</style>
     <section class="guilda-insights" id="guildaFinancialInsights">
       <div class="guilda-insights-head">
         <div><div class="eyebrow">✦ CONSELHO DO TESOURO · ANÁLISE DA CASA</div><h3>Onde o dinheiro está indo?</h3><p>Leitura gerencial dos registros mensais da planilha, sem alterar os lançamentos originais.</p></div>
