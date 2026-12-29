@@ -1117,6 +1117,7 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
 });
 
 
+
 /* Análise gerencial do Tesouro: leitura da planilha original sem alterar células. */
 (function installGuildaFinancialInsights(){
  const endpoint='https://script.google.com/macros/s/AKfycby-uf5C_YVHfFFNXPvQz5xuX61RLP7PKuRD6tRuq4tvN4D6HJkeG3nMamVybZ0Qm7nlIQ/exec';
@@ -1132,7 +1133,7 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  function amount(v){
   if(typeof v==='number'&&Number.isFinite(v))return v;
   let x=clean(v);if(!x)return null;
-  if(/^R\$\s*/i.test(x))x=x.replace(/^R\$\s*/i,'');
+  x=x.replace(/^R\$\s*/i,'');
   if(/^-?\d{1,3}(\.\d{3})*,\d{1,2}$/.test(x))return Number(x.replace(/\./g,'').replace(',','.'));
   if(/^-?\d+,\d{1,2}$/.test(x))return Number(x.replace(',','.'));
   if(/^-?\d+\.\d{1,2}$/.test(x))return Number(x);
@@ -1152,32 +1153,19 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
   if(result.ok)p.resolve(result);else p.reject(new Error(result.error||'Falha na integração.'));
  });
  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
- function isMonth(name){return monthNames.some(m=>new RegExp('^'+m+'\\s?20\\d{2}
-if(session){await bootApp();}
-</script>
-</body></html>
-,'i').test(name.replace(/[_-]/g,' '))||new RegExp('^'+m+'20\\d{2}
-if(session){await bootApp();}
-</script>
-</body></html>
-,'i').test(name))}
+ function isMonth(name){return monthNames.some(m=>name.toLowerCase().startsWith(m.toLowerCase())&&/20\d{2}$/.test(name))}
  function monthSort(a,b){const key=n=>{const m=monthNames.findIndex(x=>n.toLowerCase().startsWith(x.toLowerCase()));const y=Number((n.match(/20\d{2}/)||[])[0])||0;return y*12+m};return key(a)-key(b)}
  function isModern(name){return /^(Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro|Janeiro)20(26|27)$/i.test(name.replace(/\s/g,''))}
  function summarize(name,data){
   const rows=data.rows||[],modern=isModern(name);
   const summary={name,rows:rows.length,income:0,balance:null,invest:0,groups:[],expense:0,excluded:0,source:'itens detalhados'};
   const summaryLabels=[];
-  rows.forEach(r=>{
-   const label=clean(cell(r,1)||cell(r,0)),v=amount(cell(r,2)??cell(r,1));
-   if(label&&v!==null)summaryLabels.push({label:label.toLowerCase(),value:v});
-  });
-  const findLabel=(re)=>summaryLabels.find(x=>re.test(x.label));
+  rows.forEach(r=>{const label=clean(cell(r,1)||cell(r,0)),v=amount(cell(r,2)??cell(r,1));if(label&&v!==null)summaryLabels.push({label:label.toLowerCase(),value:v})});
+  const findLabel=re=>summaryLabels.find(x=>re.test(x.label));
   const inc=findLabel(/receita|sal[aá]rio|renda total|total de entradas/);
   const bal=findLabel(/saldo restante|saldo do m[eê]s|saldo final|sobra do m[eê]s/);
   const inv=findLabel(/investimento|aplica[cç][aã]o|amortiza[cç][aã]o/);
-  if(inc)summary.income=inc.value;
-  if(bal)summary.balance=bal.value;
-  if(inv)summary.invest=inv.value;
+  if(inc)summary.income=inc.value;if(bal)summary.balance=bal.value;if(inv)summary.invest=inv.value;
   const defs=modern?[
    {name:'Apartamento',start:4,end:6},
    {name:'Despesas pessoais',start:7,end:9},
@@ -1194,8 +1182,7 @@ if(session){await bootApp();}
    for(const row of rows){
     const label=clean(cell(row,d.start));if(!label||/^(total|saldo|descri[cç][aã]o|despesa|gastos)$/i.test(label))continue;
     const vals=[];for(let c=d.start+1;c<=d.end;c++)vals.push(cell(row,c));
-    const v=vals.map(amount).find(x=>x!==null);
-    if(v===undefined)continue;
+    const v=vals.map(amount).find(x=>x!==null);if(v===undefined)continue;
     if(/fatura|pagamento do cart[aã]o|quitar cart[aã]o|pagto cart[aã]o/i.test(label)){excluded+=v;continue}
     total+=v;count++;
    }
@@ -1205,7 +1192,7 @@ if(session){await bootApp();}
   summary.excluded=summary.groups.reduce((n,g)=>n+g.excluded,0);
   if(summary.income===0&&summary.balance!==null)summary.income=summary.expense+summary.balance;
   if(summary.balance===null&&summary.income)summary.balance=summary.income-summary.expense-summary.invest;
-  if(!summary.income&&!summary.expense&&!summary.balance)summary.source='sem totais reconhecidos';
+  if(!summary.income&&!summary.expense&&summary.balance===null)summary.source='sem totais reconhecidos';
   return summary;
  }
  function renderOne(x){
@@ -1231,15 +1218,10 @@ if(session){await bootApp();}
    const list=await post({action:'list',token}),sheets=(list.sheets||[]).filter(isMonth).sort(monthSort);
    if(!sheets.length)throw new Error('Nenhuma aba mensal reconhecida. Confira os nomes das abas.');
    monthData={};
-   for(let i=0;i<sheets.length;i++){
-    setStatus('Lendo '+(i+1)+'/'+sheets.length+'…');
-    const data=await post({action:'read',token,sheet:sheets[i]});
-    monthData[sheets[i]]=summarize(sheets[i],data);
-   }
+   for(let i=0;i<sheets.length;i++){setStatus('Lendo '+(i+1)+'/'+sheets.length+'…');const data=await post({action:'read',token,sheet:sheets[i]});monthData[sheets[i]]=summarize(sheets[i],data)}
    monthEl.innerHTML=sheets.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
-   const latest=sheets[sheets.length-1];monthEl.value=latest;renderOne(monthData[latest]);renderHistory();
-   setStatus(sheets.length+' meses sincronizados','ok');
-  }catch(err){setStatus('Falha na leitura','err');document.getElementById('guildaAnalysisCaveat').textContent=err.message||'Erro desconhecido';}
+   const latest=sheets[sheets.length-1];monthEl.value=latest;renderOne(monthData[latest]);renderHistory();setStatus(sheets.length+' meses sincronizados','ok');
+  }catch(err){setStatus('Falha na leitura','err');document.getElementById('guildaAnalysisCaveat').textContent=err.message||'Erro desconhecido'}
   finally{syncBtn.disabled=false}
  }
  syncBtn.addEventListener('click',sync);
