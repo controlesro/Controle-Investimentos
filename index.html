@@ -1281,7 +1281,7 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
  function isMonth(name){return monthNames.some(m=>name.toLowerCase().startsWith(m.toLowerCase())&&/20\d{2}$/.test(name))}
  function monthSort(a,b){const key=n=>{const m=monthNames.findIndex(x=>n.toLowerCase().startsWith(x.toLowerCase()));const y=Number((n.match(/20\d{2}/)||[])[0])||0;return y*12+m};return key(a)-key(b)}
- function isModern(name){return /^(Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro|Janeiro)20(26|27)$/i.test(name.replace(/\s/g,''))}
+ function isModern(name){return /^(Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro|Janeiro)\/?20(26|27)$/i.test(name.replace(/[\s/]/g,''))}
  function summarize(name,data){
   const rows=data.rows||[],modern=isModern(name);
   const summary={name,rows:rows.length,income:0,balance:null,invest:0,groups:[],expense:0,excluded:0,source:'itens detalhados'};
@@ -1290,11 +1290,41 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
   const findLabel=re=>summaryLabels.find(x=>re.test(x.label));
   const inc=findLabel(/receita|sal[aá]rio|renda total|total de entradas/);
   const bal=findLabel(/saldo restante|saldo do m[eê]s|saldo final|sobra do m[eê]s/);
-  const inv=findLabel(/investimento|aplica[cç][aã]o|amortiza[cç][aã]o/);
-  if(inc)summary.income=inc.value;if(bal)summary.balance=bal.value;if(inv)summary.invest=inv.value;
+  if(inc)summary.income=inc.value;if(bal)summary.balance=bal.value;
+  // Soma todos os lançamentos do bloco Investimento/Valor, sem confundir o título com um lançamento.
+  const norm=v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let investmentTotal=0,investmentCount=0,investmentBlockFound=false;
+  for(let ri=0;ri<rows.length;ri++){
+   const row=rows[ri]||[];
+   for(let ci=0;ci<row.length;ci++){
+    if(norm(cell(row,ci))!=='investimento')continue;
+    let headerRow=-1,valueCol=-1,labelCol=ci;
+    for(let rr=ri;rr<Math.min(rows.length,ri+4);rr++){
+     const candidate=rows[rr]||[];
+     for(let cc=0;cc<candidate.length;cc++)if(norm(cell(candidate,cc))==='valor'){headerRow=rr;valueCol=cc;break}
+     if(headerRow>=0)break;
+    }
+    if(headerRow<0||valueCol<0)continue;
+    investmentBlockFound=true;
+    for(let rr=headerRow+1;rr<rows.length;rr++){
+     const line=rows[rr]||[],label=clean(cell(line,labelCol));
+     if(/^total\b/i.test(label))break;
+     if(!label)continue;
+     const value=amount(cell(line,valueCol));
+     if(value!==null){investmentTotal+=value;investmentCount++}
+    }
+    break;
+   }
+   if(investmentBlockFound)break;
+  }
+  if(investmentBlockFound)summary.invest=investmentTotal;
+  else{
+   const investRows=rows.map(row=>({label:row.map(cell).map(norm).join(' '),values:row.map(cell).map(amount).filter(v=>v!==null)})).filter(x=>/investimento|aplicacao|amortizacao/.test(x.label));
+   summary.invest=investRows.reduce((total,x)=>total+(x.values[0]||0),0);
+  }
   const defs=modern?[
    {name:'Apartamento',start:4,end:6},
-   {name:'Despesas pessoais',start:7,end:9},
+   {name:'Despesas pessoais',start:8,end:10},
    {name:'Cartão parcelado',start:10,end:14},
    {name:'Gastos do mês',start:18,end:19}
   ]:[
