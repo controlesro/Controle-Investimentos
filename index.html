@@ -1337,21 +1337,35 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
   const arr=Object.values(monthData).sort((a,b)=>monthSort(a.name,b.name));
   document.getElementById('guildaMonthHistory').innerHTML=arr.length?'<div class="treasury-history-wrap"><table class="treasury-history-table"><thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Saldo</th><th class="num">Invest./amort.</th></tr></thead><tbody>'+arr.map(x=>'<tr><td>'+x.name+'</td><td class="num">'+(x.income?money(x.income):'—')+'</td><td class="num">'+(x.expense?money(x.expense):'—')+'</td><td class="num">'+(x.balance===null?'—':money(x.balance))+'</td><td class="num">'+(x.invest?money(x.invest):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="insight-note">Nenhum mês foi carregado.</div>';
  }
- async function sync(){
-  const token=tokenEl.value.trim();if(!token){setStatus('Token necessário','err');tokenEl.focus();return}
-  syncBtn.disabled=true;setStatus('Conectando…');localStorage.setItem('guildaSheetsTokenLocal',token);
+ let lastSuccessfulSync=0;
+ let syncInProgress=false;
+ async function sync(force=true){
+  if(syncInProgress)return;
+  if(!force&&Object.keys(monthData).length&&Date.now()-lastSuccessfulSync<5*60*1000)return;
+  const token=tokenEl.value.trim();if(!token){setStatus('Chave necessária para conectar','err');return}
+  syncInProgress=true;syncBtn.disabled=true;setStatus('Atualizando dados…');localStorage.setItem('guildaSheetsTokenLocal',token);
   try{
    const list=await post({action:'list',token}),sheets=(list.sheets||[]).filter(isMonth).sort(monthSort);
    if(!sheets.length)throw new Error('Nenhuma aba mensal reconhecida. Confira os nomes das abas.');
-   monthData={};
-   for(let i=0;i<sheets.length;i++){setStatus('Lendo '+(i+1)+'/'+sheets.length+'…');const data=await post({action:'read',token,sheet:sheets[i]});monthData[sheets[i]]=summarize(sheets[i],data)}
+   const freshData={};
+   for(let i=0;i<sheets.length;i++){setStatus('Atualizando '+(i+1)+'/'+sheets.length+' meses…');const data=await post({action:'read',token,sheet:sheets[i]});freshData[sheets[i]]=summarize(sheets[i],data)}
+   monthData=freshData;
+   const selected=monthEl.value&&monthData[monthEl.value]?monthEl.value:sheets[sheets.length-1];
    monthEl.innerHTML=sheets.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
-   const latest=sheets[sheets.length-1];monthEl.value=latest;renderOne(monthData[latest]);renderHistory();setStatus(sheets.length+' meses sincronizados','ok');
+   monthEl.value=selected;renderOne(monthData[selected]);renderHistory();lastSuccessfulSync=Date.now();setStatus(sheets.length+' meses atualizados','ok');
   }catch(err){setStatus('Falha na leitura','err');document.getElementById('guildaAnalysisCaveat').textContent=err.message||'Erro desconhecido'}
-  finally{syncBtn.disabled=false}
+  finally{syncInProgress=false;syncBtn.disabled=false}
  }
- syncBtn.addEventListener('click',sync);
+ syncBtn.addEventListener('click',()=>sync(true));
  monthEl.addEventListener('change',()=>{if(monthData[monthEl.value])renderOne(monthData[monthEl.value])});
+ // Atualiza automaticamente ao abrir o Tesouro; mantém cache por 5 minutos para evitar chamadas excessivas.
+ const treasurySection=document.getElementById('treasury');
+ const autoSyncIfVisible=()=>{if(treasurySection&&!treasurySection.classList.contains('hidden'))sync(false)};
+ if(treasurySection){
+  new MutationObserver(autoSyncIfVisible).observe(treasurySection,{attributes:true,attributeFilter:['class']});
+  autoSyncIfVisible();
+  setInterval(autoSyncIfVisible,60000);
+ }
 })();
 
 const {data:{session}}=await supabase.auth.getSession();
