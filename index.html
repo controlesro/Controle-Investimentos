@@ -1098,19 +1098,36 @@ async function bootApp(){
  if(error){showError('Erro ao carregar dados da nuvem: '+error.message);return;}
  let local={};
  try{local=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{};}catch{}
- if(row && row.data && typeof row.data==='object'){
-  const safeData=sanitizePortfolioData(row.data);
-  localStorage.setItem(LOCAL_KEY,JSON.stringify(safeData));
-  if(Object.prototype.hasOwnProperty.call(row.data,'token')){
-   const {error:cleanError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:safeData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-   if(cleanError){showError('Os dados foram carregados, mas não foi possível remover o campo antigo token: '+cleanError.message);return;}
-  }
+ const hasPortfolioContent=value=>{
+  if(!value||typeof value!=='object')return false;
+  const arrays=['fiis','cdbs','material','events','snapshots','plannedPayments'];
+  if(arrays.some(key=>Array.isArray(value[key])&&value[key].length>0))return true;
+  if(value.quotes&&typeof value.quotes==='object'&&Object.keys(value.quotes).length>0)return true;
+  if(value.goals&&Array.isArray(value.goals.items)&&value.goals.items.length>0)return true;
+  return false;
+ };
+ const cloudData=row&&row.data&&typeof row.data==='object'?sanitizePortfolioData(row.data):null;
+ const cloudHasData=hasPortfolioContent(cloudData);
+ const localHasData=hasPortfolioContent(local);
+ let selectedData;
+ if(cloudHasData){
+  selectedData=cloudData;
+ }else if(localHasData){
+  // Protege a carteira local quando a linha da nuvem existe, mas está vazia.
+  selectedData=local;
+  const {error:restoreError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:selectedData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(restoreError){showError('A carteira local foi preservada, mas não foi possível restaurá-la na nuvem: '+restoreError.message);return;}
  }else{
-  const hasLocal=Object.keys(local).length>0 && Object.values(local).some(v=>Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:v!==null&&v!=='' ));
-  const initial=hasLocal?local:{fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
-  const {error:saveError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:initial},{onConflict:'user_id'});
-  if(saveError){showError('Erro ao migrar dados locais: '+saveError.message);return;}
-  localStorage.setItem(LOCAL_KEY,JSON.stringify(initial));
+  selectedData=cloudData||{fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
+  if(!row){
+   const {error:saveError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:selectedData},{onConflict:'user_id'});
+   if(saveError){showError('Erro ao inicializar a carteira na nuvem: '+saveError.message);return;}
+  }
+ }
+ localStorage.setItem(LOCAL_KEY,JSON.stringify(selectedData));
+ if(row&&row.data&&Object.prototype.hasOwnProperty.call(row.data,'token')){
+  const {error:cleanError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:selectedData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(cleanError){showError('Os dados foram carregados, mas não foi possível limpar um campo antigo: '+cleanError.message);return;}
  }
  overlay.remove();
  const badge=document.createElement('div');badge.id='guildaCloudBadge';badge.append(document.createTextNode('Conectado à nuvem'));
