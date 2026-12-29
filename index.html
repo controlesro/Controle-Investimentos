@@ -742,7 +742,58 @@ body.sidebar-collapsed .sidebar-foot{justify-content:center;padding:12px 0}
 
   <section id="treasury" class="page-section hidden">
     <div class="treasury-hero"><div><div class="eyebrow">✦ COFRE DA GUILDA · PLANILHA ORIGINAL</div><h2>O Tesouro da Guilda</h2><p>Planilha Google Sheets original, incorporada para edição.</p></div><div class="treasury-seal">🏦<small>TESOURO</small></div></div>
-    <div class="panel" style="padding:8px;overflow:hidden">
+    
+    <style>
+      .guilda-insights{margin:18px 0 22px;padding:20px;border:1px solid #38566a;border-radius:18px;background:linear-gradient(135deg,#132b3b,#172b38 58%,#183c35);color:#edf6f5}
+      .guilda-insights-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+      .guilda-insights h3{margin:4px 0 6px;font-size:22px}.guilda-insights p{margin:0;color:#bdd0d4}
+      .guilda-insights-controls{display:grid;grid-template-columns:minmax(190px,1fr) minmax(190px,1fr) auto;gap:10px;align-items:end;margin:16px 0}
+      .guilda-insights label{color:#c6d7dc}.guilda-insights input,.guilda-insights select{background:#0c1c29;color:#f2f7f7;border:1px solid #466171}
+      .guilda-insights .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+      .guilda-insights .insight-kpi{padding:14px;border:1px solid #365363;border-radius:13px;background:#0d2230}
+      .guilda-insights .insight-kpi small{display:block;color:#a9c0c8;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+      .guilda-insights .insight-kpi strong{display:block;margin-top:6px;font-size:clamp(18px,2vw,25px);font-variant-numeric:tabular-nums}
+      .guilda-insights .insight-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}
+      .guilda-insights .insight-panel{padding:15px;border:1px solid #365363;border-radius:13px;background:#102433;min-width:0}
+      .guilda-insights .insight-panel h4{margin:0 0 10px;font-size:15px}
+      .guilda-insights .insight-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid #294351}
+      .guilda-insights .insight-row:last-child{border-bottom:0}
+      .guilda-insights .insight-row small{display:block;color:#9eb5bf}
+      .guilda-insights .insight-row b{font-variant-numeric:tabular-nums}
+      .guilda-insights .insight-bar{height:6px;background:#263f4c;border-radius:9px;overflow:hidden;margin-top:5px}
+      .guilda-insights .insight-bar i{display:block;height:100%;background:#53c69b;border-radius:9px}
+      .guilda-insights .insight-note{font-size:12px;color:#a9c0c8;margin-top:12px;line-height:1.5}
+      .guilda-insights .insight-status{font-size:12px;padding:6px 10px;border-radius:99px;background:#243b48;color:#d7e6e8}
+      .guilda-insights .insight-status.ok{background:#164d3d;color:#aaf0d0}.guilda-insights .insight-status.err{background:#553a27;color:#ffdaa7}
+      .guilda-insights button{white-space:nowrap}
+      @media(max-width:900px){.guilda-insights .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guilda-insights .insight-columns{grid-template-columns:1fr}}
+      @media(max-width:600px){.guilda-insights-controls{grid-template-columns:1fr}.guilda-insights .grid{grid-template-columns:1fr 1fr}}
+    </style>
+    <section class="guilda-insights" id="guildaFinancialInsights">
+      <div class="guilda-insights-head">
+        <div><div class="eyebrow">✦ CONSELHO DO TESOURO · ANÁLISE DA CASA</div><h3>Onde o dinheiro está indo?</h3><p>Leitura gerencial dos registros mensais da planilha, sem alterar os lançamentos originais.</p></div>
+        <span class="insight-status" id="guildaInsightsStatus">Aguardando conexão</span>
+      </div>
+      <div class="guilda-insights-controls">
+        <div><label for="guildaInsightsToken">Chave privada do Apps Script</label><input id="guildaInsightsToken" type="password" autocomplete="off" placeholder="Token da integração da planilha"></div>
+        <div><label for="guildaInsightsMonth">Mês para analisar</label><select id="guildaInsightsMonth"><option value="">Conecte a planilha para carregar os meses</option></select></div>
+        <button type="button" id="guildaInsightsSync">Sincronizar análise</button>
+      </div>
+      <div class="grid">
+        <div class="insight-kpi"><small>Receitas identificadas</small><strong id="guildaKpiIncome">—</strong></div>
+        <div class="insight-kpi"><small>Despesas mapeadas</small><strong id="guildaKpiExpense">—</strong></div>
+        <div class="insight-kpi"><small>Saldo estimado</small><strong id="guildaKpiBalance">—</strong></div>
+        <div class="insight-kpi"><small>Investimentos / amortizações</small><strong id="guildaKpiInvest">—</strong></div>
+        <div class="insight-kpi"><small>Taxa de sobra</small><strong id="guildaKpiRate">—</strong></div>
+      </div>
+      <div class="insight-columns">
+        <div class="insight-panel"><h4>Composição das despesas</h4><div id="guildaExpenseBreakdown"><div class="insight-note">Conecte a planilha para identificar os grupos de despesas.</div></div></div>
+        <div class="insight-panel"><h4>O que pode virar investimento?</h4><div id="guildaCutScenarios"><div class="insight-note">Os cenários serão calculados a partir das despesas mapeadas.</div></div><div class="insight-note" id="guildaAnalysisCaveat">A análise usa os valores lidos da planilha. Pagamentos de fatura identificados como quitação não entram novamente na soma quando as compras já aparecem detalhadas.</div></div>
+      </div>
+      <div class="insight-panel" style="margin-top:12px"><h4>Histórico mensal da planilha</h4><div id="guildaMonthHistory"><div class="insight-note">Após sincronizar, você verá a evolução das receitas, despesas e sobra por mês.</div></div></div>
+      <div class="insight-note">A Guilda não modifica a planilha: este painel é uma camada de análise. Confira os totais e a classificação antes de tomar decisões financeiras.</div>
+    </section>
+<div class="panel" style="padding:8px;overflow:hidden">
       <div class="row between" style="gap:12px;padding:8px 10px;flex-wrap:wrap">
         <div><b>Planilha original · Google Sheets</b><div class="note">Entre na sua conta Google para editar. A edição acontece diretamente na planilha original.</div></div>
         <a class="button secondary" href="https://docs.google.com/spreadsheets/d/1SIIEamrIr7QTv78LouW8A0zhGEDhpJIj0gEz5yMjJ-s/edit" target="_blank" rel="noopener">Abrir em nova guia ↗</a>
@@ -1064,6 +1115,136 @@ document.getElementById('cloudBackupFile').addEventListener('change',async e=>{
  }catch(err){setBackupStatus('Falha na restauração: '+(err.message||'arquivo inválido'));}
  finally{btn.disabled=false;input.value='';}
 });
+
+
+/* Análise gerencial do Tesouro: leitura da planilha original sem alterar células. */
+(function installGuildaFinancialInsights(){
+ const endpoint='https://script.google.com/macros/s/AKfycby-uf5C_YVHfFFNXPvQz5xuX61RLP7PKuRD6tRuq4tvN4D6HJkeG3nMamVybZ0Qm7nlIQ/exec';
+ const tokenEl=document.getElementById('guildaInsightsToken'),monthEl=document.getElementById('guildaInsightsMonth'),statusEl=document.getElementById('guildaInsightsStatus'),syncBtn=document.getElementById('guildaInsightsSync');
+ if(!tokenEl||!monthEl||!statusEl||!syncBtn)return;
+ tokenEl.value=localStorage.getItem('guildaSheetsTokenLocal')||'';
+ const frame=document.createElement('iframe');frame.name='guildaInsightsPostFrame';frame.style.display='none';document.body.appendChild(frame);
+ let pending=null,monthData={};
+ const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
+ const pct=v=>(Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ const clean=v=>String(v??'').trim();
+ const cell=(row,i)=>{const v=row?.[i];return v&&typeof v==='object'?(v.v??v.f??''):v};
+ function amount(v){
+  if(typeof v==='number'&&Number.isFinite(v))return v;
+  let x=clean(v);if(!x)return null;
+  if(/^R\$\s*/i.test(x))x=x.replace(/^R\$\s*/i,'');
+  if(/^-?\d{1,3}(\.\d{3})*,\d{1,2}$/.test(x))return Number(x.replace(/\./g,'').replace(',','.'));
+  if(/^-?\d+,\d{1,2}$/.test(x))return Number(x.replace(',','.'));
+  if(/^-?\d+\.\d{1,2}$/.test(x))return Number(x);
+  return null;
+ }
+ function setStatus(t,k){statusEl.textContent=t;statusEl.className='insight-status'+(k==='ok'?' ok':k==='err'?' err':'')}
+ function post(payload){return new Promise((resolve,reject)=>{
+  if(pending){reject(new Error('Já existe uma leitura em andamento.'));return}
+  const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=frame.name;form.style.display='none';
+  const input=document.createElement('input');input.name='payload';input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);
+  const timer=setTimeout(()=>{if(pending){pending=null;form.remove();reject(new Error('Tempo esgotado. Verifique a implantação do Apps Script.'))}},30000);
+  pending={resolve,reject,form,timer};form.submit();
+ })}
+ window.addEventListener('message',ev=>{
+  if(ev.source!==frame.contentWindow||ev.data?.type!=='GUILDA_SHEETS_RESULT'||!pending)return;
+  const p=pending;pending=null;clearTimeout(p.timer);p.form.remove();const result=ev.data.result||{};
+  if(result.ok)p.resolve(result);else p.reject(new Error(result.error||'Falha na integração.'));
+ });
+ const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+ function isMonth(name){return monthNames.some(m=>new RegExp('^'+m+'\\s?20\\d{2}
+if(session){await bootApp();}
+</script>
+</body></html>
+,'i').test(name.replace(/[_-]/g,' '))||new RegExp('^'+m+'20\\d{2}
+if(session){await bootApp();}
+</script>
+</body></html>
+,'i').test(name))}
+ function monthSort(a,b){const key=n=>{const m=monthNames.findIndex(x=>n.toLowerCase().startsWith(x.toLowerCase()));const y=Number((n.match(/20\d{2}/)||[])[0])||0;return y*12+m};return key(a)-key(b)}
+ function isModern(name){return /^(Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro|Janeiro)20(26|27)$/i.test(name.replace(/\s/g,''))}
+ function summarize(name,data){
+  const rows=data.rows||[],modern=isModern(name);
+  const summary={name,rows:rows.length,income:0,balance:null,invest:0,groups:[],expense:0,excluded:0,source:'itens detalhados'};
+  const summaryLabels=[];
+  rows.forEach(r=>{
+   const label=clean(cell(r,1)||cell(r,0)),v=amount(cell(r,2)??cell(r,1));
+   if(label&&v!==null)summaryLabels.push({label:label.toLowerCase(),value:v});
+  });
+  const findLabel=(re)=>summaryLabels.find(x=>re.test(x.label));
+  const inc=findLabel(/receita|sal[aá]rio|renda total|total de entradas/);
+  const bal=findLabel(/saldo restante|saldo do m[eê]s|saldo final|sobra do m[eê]s/);
+  const inv=findLabel(/investimento|aplica[cç][aã]o|amortiza[cç][aã]o/);
+  if(inc)summary.income=inc.value;
+  if(bal)summary.balance=bal.value;
+  if(inv)summary.invest=inv.value;
+  const defs=modern?[
+   {name:'Apartamento',start:4,end:6},
+   {name:'Despesas pessoais',start:7,end:9},
+   {name:'Cartão parcelado',start:10,end:14},
+   {name:'Gastos do mês',start:18,end:19}
+  ]:[
+   {name:'Cartão / compras',start:4,end:5},
+   {name:'Apartamento',start:7,end:9},
+   {name:'Contas e parcelas',start:10,end:13},
+   {name:'Mercado e compras',start:15,end:16}
+  ];
+  for(const d of defs){
+   let total=0,count=0,excluded=0;
+   for(const row of rows){
+    const label=clean(cell(row,d.start));if(!label||/^(total|saldo|descri[cç][aã]o|despesa|gastos)$/i.test(label))continue;
+    const vals=[];for(let c=d.start+1;c<=d.end;c++)vals.push(cell(row,c));
+    const v=vals.map(amount).find(x=>x!==null);
+    if(v===undefined)continue;
+    if(/fatura|pagamento do cart[aã]o|quitar cart[aã]o|pagto cart[aã]o/i.test(label)){excluded+=v;continue}
+    total+=v;count++;
+   }
+   summary.groups.push({name:d.name,total,count,excluded});
+  }
+  summary.expense=summary.groups.reduce((n,g)=>n+g.total,0);
+  summary.excluded=summary.groups.reduce((n,g)=>n+g.excluded,0);
+  if(summary.income===0&&summary.balance!==null)summary.income=summary.expense+summary.balance;
+  if(summary.balance===null&&summary.income)summary.balance=summary.income-summary.expense-summary.invest;
+  if(!summary.income&&!summary.expense&&!summary.balance)summary.source='sem totais reconhecidos';
+  return summary;
+ }
+ function renderOne(x){
+  const put=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+  put('guildaKpiIncome',x.income?money(x.income):'—');put('guildaKpiExpense',x.expense?money(x.expense):'—');
+  put('guildaKpiBalance',x.balance===null?'—':money(x.balance));put('guildaKpiInvest',x.invest?money(x.invest):'—');
+  put('guildaKpiRate',x.income?pct((x.balance/x.income)*100):'—');
+  const max=Math.max(1,...x.groups.map(g=>g.total));
+  document.getElementById('guildaExpenseBreakdown').innerHTML=x.groups.map(g=>'<div class="insight-row"><div><b>'+g.name+'</b><small>'+g.count+' itens identificados'+(g.excluded?' · '+money(g.excluded)+' em quitações excluídas':'')+'</small><div class="insight-bar"><i style="width:'+Math.max(0,Math.min(100,g.total/max*100))+'%"></i></div></div><b>'+money(g.total)+'</b></div>').join('')||'<div class="insight-note">Não foi possível identificar grupos nesta aba.</div>';
+  const cuts=[10,20,30].map(n=>({n,v:x.expense*n/100}));
+  document.getElementById('guildaCutScenarios').innerHTML=cuts.map(c=>'<div class="insight-row"><div><b>Reduzindo '+c.n+'% das despesas</b><small>Potencial mensal que poderia ser redirecionado</small></div><b>'+money(c.v)+'</b></div>').join('')+'<div class="insight-note">Estimativa sobre despesas mapeadas, não uma recomendação automática de corte.</div>';
+  const caveat=document.getElementById('guildaAnalysisCaveat');
+  caveat.textContent='Origem: '+x.name+' · '+x.rows+' linhas lidas · '+x.source+'. '+(x.excluded?'Quitações de cartão identificadas ('+money(x.excluded)+') foram excluídas para reduzir risco de dupla contagem.':'Revise os itens classificados antes de usar os totais como orçamento fechado.');
+ }
+ function renderHistory(){
+  const arr=Object.values(monthData).sort((a,b)=>monthSort(a.name,b.name));
+  document.getElementById('guildaMonthHistory').innerHTML=arr.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Saldo</th><th class="num">Invest./amort.</th></tr></thead><tbody>'+arr.map(x=>'<tr><td>'+x.name+'</td><td class="num">'+(x.income?money(x.income):'—')+'</td><td class="num">'+(x.expense?money(x.expense):'—')+'</td><td class="num">'+(x.balance===null?'—':money(x.balance))+'</td><td class="num">'+(x.invest?money(x.invest):'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="insight-note">Nenhum mês foi carregado.</div>';
+ }
+ async function sync(){
+  const token=tokenEl.value.trim();if(!token){setStatus('Token necessário','err');tokenEl.focus();return}
+  syncBtn.disabled=true;setStatus('Conectando…');localStorage.setItem('guildaSheetsTokenLocal',token);
+  try{
+   const list=await post({action:'list',token}),sheets=(list.sheets||[]).filter(isMonth).sort(monthSort);
+   if(!sheets.length)throw new Error('Nenhuma aba mensal reconhecida. Confira os nomes das abas.');
+   monthData={};
+   for(let i=0;i<sheets.length;i++){
+    setStatus('Lendo '+(i+1)+'/'+sheets.length+'…');
+    const data=await post({action:'read',token,sheet:sheets[i]});
+    monthData[sheets[i]]=summarize(sheets[i],data);
+   }
+   monthEl.innerHTML=sheets.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
+   const latest=sheets[sheets.length-1];monthEl.value=latest;renderOne(monthData[latest]);renderHistory();
+   setStatus(sheets.length+' meses sincronizados','ok');
+  }catch(err){setStatus('Falha na leitura','err');document.getElementById('guildaAnalysisCaveat').textContent=err.message||'Erro desconhecido';}
+  finally{syncBtn.disabled=false}
+ }
+ syncBtn.addEventListener('click',sync);
+ monthEl.addEventListener('change',()=>{if(monthData[monthEl.value])renderOne(monthData[monthEl.value])});
+})();
 
 const {data:{session}}=await supabase.auth.getSession();
 if(session){await bootApp();}
