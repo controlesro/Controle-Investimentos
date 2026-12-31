@@ -29,7 +29,7 @@ jobs:
           if not token:
               raise SystemExit("Secret BRAPI_TOKEN não configurado.")
 
-          tickers = ["MXRF11", "KNCR11", "BTLG11", "XPML11"]
+          tickers = ["MXRF11", "KNCR11", "BTLG11", "XPML11", "GARE11"]
           result = {
               "updatedAt": datetime.now(timezone.utc).isoformat(),
               "source": "brapi.dev",
@@ -62,12 +62,37 @@ jobs:
               json.dumps(result, ensure_ascii=False),
               encoding="utf-8"
           )
+
+          stock_tickers = ["ITUB4", "BBSE3", "VIVT3", "EGIE3", "WEGE3", "CPFE3"]
+          stock_result = {
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "source": "brapi.dev",
+              "tickers": {}
+          }
+          for ticker in stock_tickers:
+              url = f"https://brapi.dev/api/quote/{ticker}?range=3mo&interval=1d"
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/json"
+              })
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+              rows = payload.get("results") or []
+              if not rows:
+                  raise SystemExit(f"Sem dados para ação {ticker}")
+              stock_result["tickers"][ticker] = rows[0]
+              print(f"{ticker}: dados recebidos")
+              time.sleep(2)
+          Path("data/stocks.json").write_text(
+              json.dumps(stock_result, ensure_ascii=False),
+              encoding="utf-8"
+          )
           PY
 
       - name: Publicar dados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/fiis.json
-          git diff --cached --quiet || git commit -m "Atualizar dados dos FIIs"
+          git add data/fiis.json data/stocks.json
+          git diff --cached --quiet || git commit -m "Atualizar dados de FIIs e ações"
           git push
