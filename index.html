@@ -1150,7 +1150,7 @@ async function bootApp(){
  try{local=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')||{};}catch{}
  const hasPortfolioContent=value=>{
   if(!value||typeof value!=='object')return false;
-  const arrays=['fiis','cdbs','material','events','snapshots','plannedPayments'];
+  const arrays=['fiis','cdbs','stocks','material','events','snapshots','plannedPayments'];
   if(arrays.some(key=>Array.isArray(value[key])&&value[key].length>0))return true;
   if(value.quotes&&typeof value.quotes==='object'&&Object.keys(value.quotes).length>0)return true;
   if(value.goals&&Array.isArray(value.goals.items)&&value.goals.items.length>0)return true;
@@ -1168,7 +1168,7 @@ async function bootApp(){
   const {error:restoreError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:selectedData,updated_at:new Date().toISOString()},{onConflict:'user_id'});
   if(restoreError){showError('A carteira local foi preservada, mas não foi possível restaurá-la na nuvem: '+restoreError.message);return;}
  }else{
-  selectedData=cloudData||{fiis:[],cdbs:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
+  selectedData=cloudData||{fiis:[],cdbs:[],stocks:[],material:[],events:[],snapshots:[],quotes:{},lastUpdate:null,goals:{total:100000,items:[]},plannedPayments:[],benchmark:{},customOptions:{}};
   if(!row){
    const {error:saveError}=await supabase.from('portfolio_state').upsert({user_id:user.id,data:selectedData},{onConflict:'user_id'});
    if(saveError){showError('Erro ao inicializar a carteira na nuvem: '+saveError.message);return;}
